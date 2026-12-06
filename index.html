@@ -241,7 +241,6 @@ const SHEET='1Bwz0rn60zRBPw3Y2-xIzHdboQcTo1VuIir17XvKQUoA';
 const DATA_TAB='SiteData', DATA_ID=777001;
 const ALLOWED=['yehoshua.deitel@gmail.com','dogloose@gmail.com'];
 const WHO={'yehoshua.deitel@gmail.com':'Josh','dogloose@gmail.com':'Doug'};
-const FB={apiKey:"AIzaSyAFs18HQZFbwr-gQobBg61wbaQLm5wht74",authDomain:"yerushalmi-shiurim.firebaseapp.com",projectId:"yerushalmi-shiurim",storageBucket:"yerushalmi-shiurim.firebasestorage.app",messagingSenderId:"483769000439",appId:"1:483769000439:web:41d9a52ad3bdfdd2ce0ef2"};
 const SCOPE='https://www.googleapis.com/auth/spreadsheets';
 const TK='wc-gtoken';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -308,54 +307,57 @@ if(window.claude&&typeof window.claude.use==='function'){
 if(!/^https?:/.test(location.protocol))return;
 if(!/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$|wc-standalone/.test(location.hostname+(location.search.includes('wc-standalone')?' wc-standalone':'')))return;
 
-/* ---------- standalone: Google sign-in ---------- */
-let token=null, tokenExp=0, email='', unlocked=false, readyRes, needAuthRes=null;
+/* ---------- standalone: Google sign-in (Google Identity Services, "Watch Collection" app) ---------- */
+const CLIENT_ID='634768306030-6vl4k7ka5tl8q1cjs9j0v65llmt3556s.apps.googleusercontent.com';
+const PEOPLE_EMAIL={Josh:'yehoshua.deitel@gmail.com',Doug:'dogloose@gmail.com'};
+let token=null, tokenExp=0, email='', unlocked=false, readyRes, needAuthRes=null, tc=null, pending=null;
 const ready=new Promise(r=>readyRes=r);
 window.__wcUser=()=>({email,name:WHO[email]||''});
-try{const t=JSON.parse(localStorage.getItem(TK)||'null');if(t&&t.exp>Date.now()+60000){token=t.token;tokenExp=t.exp;email=t.email||''}}catch(e){}
+try{const t=JSON.parse(localStorage.getItem(TK)||'null');if(t&&t.exp>Date.now()+60000&&ALLOWED.includes(t.email)){token=t.token;tokenExp=t.exp;email=t.email}}catch(e){}
+const lastWho=()=>{try{return localStorage.getItem('wc-who')||''}catch(e){return ''}};
 
 const css=`#wcGate{position:fixed;inset:0;z-index:50;background:var(--bg,#0f1012);color:var(--ink,#eceae6);display:flex;align-items:center;justify-content:center;padding:24px;font:16px/1.5 Archivo,system-ui,sans-serif}
-#wcGate .box{max-width:420px;text-align:center}#wcGate h1{font-size:30px;margin:0 0 8px}#wcGate p{color:var(--mute,#a3a5ab);margin:0 0 18px}
-.wcbtn{font:inherit;font-weight:600;min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid var(--ink,#eceae6);background:var(--ink,#eceae6);color:var(--bg,#0f1012);cursor:pointer}
+#wcGate .box{max-width:440px;text-align:center}#wcGate h1{font-size:30px;margin:0 0 8px}#wcGate p{color:var(--mute,#a3a5ab);margin:0 0 18px}
+#wcGate .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.wcbtn{font:inherit;font-weight:600;min-height:44px;padding:8px 20px;border-radius:999px;border:1px solid var(--ink,#eceae6);background:var(--ink,#eceae6);color:var(--bg,#0f1012);cursor:pointer}
 .wcbtn.ghost{background:transparent;color:var(--ink,#eceae6);border-color:var(--line,#2a2c31)}
+.wclink{background:none;border:0;color:var(--mute,#a3a5ab);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;margin-top:14px}
 #wcBar{position:fixed;right:12px;bottom:12px;z-index:30;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;font:13px/1.3 Archivo,system-ui,sans-serif}
 #wcBar .chip{background:var(--tray,#1a1c20);border:1px solid var(--line,#2a2c31);color:var(--ink,#eceae6);border-radius:999px;padding:6px 12px;cursor:pointer;font:inherit;font-weight:600}
 #wcExp{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:40;background:var(--ink,#eceae6);color:var(--bg,#0f1012);border-radius:12px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.3);font:14px/1.3 Archivo,system-ui,sans-serif}
 #wcExp button{font:inherit;font-weight:700;border-radius:999px;border:0;padding:6px 12px;cursor:pointer}`;
 function addCss(){if(document.getElementById('wcCss'))return;const s=document.createElement('style');s.id='wcCss';s.textContent=css;document.head.appendChild(s)}
 function gate(html){addCss();let g=document.getElementById('wcGate');if(!g){g=document.createElement('div');g.id='wcGate';document.body.appendChild(g)}
-  g.innerHTML=`<div class="box"><h1>Watch Collection</h1>${html}</div>`;g.hidden=false}
+  g.innerHTML=`<div class="box"><h1>Watch Collection</h1>${html}</div>`;g.hidden=false;return g}
 function ungate(){const g=document.getElementById('wcGate');if(g)g.remove()}
+function signOut(){try{if(token&&window.google)google.accounts.oauth2.revoke(token,()=>{})}catch(e){}
+  try{localStorage.removeItem(TK);localStorage.removeItem('wc-who')}catch(e){}location.reload()}
 function bar(){addCss();let b=document.getElementById('wcBar');if(!b){b=document.createElement('div');b.id='wcBar';document.body.appendChild(b)}
   b.innerHTML=`<button class="chip" id="wcAi" title="Set the AI key used to look up watches">AI key</button><button class="chip" id="wcOut" title="Sign out">${esc(WHO[email]||email)} · Sign out</button>`;
-  b.querySelector('#wcOut').onclick=()=>{localStorage.removeItem(TK);firebase.auth().signOut().then(()=>location.reload())};
-  b.querySelector('#wcAi').onclick=()=>aiKeyDialog()}
-
+  b.querySelector('#wcOut').onclick=signOut;b.querySelector('#wcAi').onclick=()=>aiKeyDialog()}
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
-function provider(){const p=new firebase.auth.GoogleAuthProvider();p.addScope(SCOPE);if(email)p.setCustomParameters({login_hint:email});return p}
-async function getToken(){
-  let res;
-  try{res=await firebase.auth().signInWithPopup(provider())}
-  catch(e){if(/popup-blocked|operation-not-supported|environment/.test(e.code||'')){await firebase.auth().signInWithRedirect(provider());return}throw e}
-  takeResult(res);
+
+function requestToken(who){
+  const em=PEOPLE_EMAIL[who];pending={who,em};
+  tc.requestAccessToken({login_hint:em,prompt:''});
 }
-function takeResult(res){
-  if(!res||!res.user)return false;
-  const em=String(res.user.email||'').toLowerCase();
-  const at=res.credential&&res.credential.accessToken;
-  if(!ALLOWED.includes(em)){email=em;denied();return false}
-  if(!at)return false;
-  email=em;token=at;tokenExp=Date.now()+55*60*1000;
-  try{localStorage.setItem(TK,JSON.stringify({token,exp:tokenExp,email}))}catch(e){}
-  unlock();return true;
+async function onToken(resp){
+  const p=pending;pending=null;
+  if(!resp||resp.error||!resp.access_token){if(!unlocked)chooser(p&&p.who,'Sign-in was cancelled or didn\'t finish. Try again.');return}
+  let em='';
+  try{const r=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+resp.access_token}});em=String(((await r.json())||{}).email||'').toLowerCase()}catch(e){}
+  if(!ALLOWED.includes(em)){try{google.accounts.oauth2.revoke(resp.access_token,()=>{})}catch(e){}
+    chooser(p&&p.who,em?`${esc(em)} doesn't have access to this page. Pick Josh or Doug and sign in with that Gmail account.`:'Couldn\'t confirm your account. Try again.');return}
+  email=em;token=resp.access_token;tokenExp=Date.now()+Math.max(60,(Number(resp.expires_in)||3600)-300)*1000;
+  try{localStorage.setItem(TK,JSON.stringify({token,exp:tokenExp,email}));localStorage.setItem('wc-who',WHO[email])}catch(e){}
+  unlock();
 }
-function denied(){gate(`<p>You're signed in as <b>${esc(email)}</b>, which doesn't have access to this page.</p><button class="wcbtn" id="wcSw">Use a different account</button>`);
-  document.getElementById('wcSw').onclick=()=>{localStorage.removeItem(TK);firebase.auth().signOut().then(()=>{email='';askSignIn()})}}
-function askSignIn(again){
-  gate(again?`<p>Welcome back${WHO[email]?', '+esc(WHO[email]):''}. Continue with Google to load the sheet.</p><button class="wcbtn" id="wcGo">Continue with Google</button><p style="margin-top:14px"><button class="wcbtn ghost" id="wcSw">Use a different account</button></p>`
-    :`<p>Private page for Josh and Doug. Sign in with your Google account to continue.</p><button class="wcbtn" id="wcGo">Sign in with Google</button>`);
-  document.getElementById('wcGo').onclick=async()=>{try{await getToken()}catch(e){if(e.code!=='auth/popup-closed-by-user')gate(`<p>Sign-in didn't work: ${esc(e.message||e)}</p><button class="wcbtn" id="wcGo2">Try again</button>`),document.getElementById('wcGo2').onclick=()=>askSignIn(again)}};
-  const sw=document.getElementById('wcSw');if(sw)sw.onclick=()=>{localStorage.removeItem(TK);firebase.auth().signOut().then(()=>{email='';askSignIn()})};
+function chooser(who,err){
+  const w=who||lastWho();
+  const g=gate(w&&!err?`<p>Welcome back, ${esc(w)}.</p><div class="row"><button class="wcbtn" data-who="${esc(w)}">Continue as ${esc(w)}</button></div><button class="wclink" id="wcOther">Not ${esc(w)}?</button>`
+    :`<p>${err?err:'Private page for Josh and Doug. Who are you?'}</p><div class="row"><button class="wcbtn" data-who="Josh">I'm Josh</button><button class="wcbtn" data-who="Doug">I'm Doug</button></div>`);
+  g.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>requestToken(b.dataset.who));
+  const o=g.querySelector('#wcOther');if(o)o.onclick=()=>{try{localStorage.removeItem('wc-who')}catch(e){}chooser('',null)};
 }
 function unlock(){ungate();const x=document.getElementById('wcExp');if(x)x.remove();bar();
   if(needAuthRes){needAuthRes();needAuthRes=null}
@@ -365,23 +367,13 @@ function expired(){
   return new Promise(r=>{needAuthRes=r;addCss();let x=document.getElementById('wcExp');
     if(!x){x=document.createElement('div');x.id='wcExp';document.body.appendChild(x)}
     x.innerHTML=`<span>Your Google session timed out.</span><button id="wcRe">Continue</button>`;
-    x.querySelector('#wcRe').onclick=()=>getToken().catch(()=>{})});
+    x.querySelector('#wcRe').onclick=()=>requestToken(WHO[email]||lastWho()||'Josh')});
 }
-
 async function boot(){
-  const V='https://www.gstatic.com/firebasejs/10.14.1/';
-  try{await loadScript(V+'firebase-app-compat.js');await loadScript(V+'firebase-auth-compat.js')}
+  try{await loadScript('https://accounts.google.com/gsi/client')}
   catch(e){gate('<p>Couldn\'t load Google sign-in. Check your connection and reload.</p>');return}
-  firebase.initializeApp(FB);
-  try{const r=await firebase.auth().getRedirectResult();if(takeResult(r))return}catch(e){}
-  firebase.auth().onAuthStateChanged(u=>{
-    if(unlocked)return;
-    if(!u){email='';localStorage.removeItem(TK);askSignIn();return}
-    const em=String(u.email||'').toLowerCase();
-    if(!ALLOWED.includes(em)){email=em;denied();return}
-    email=em;
-    if(token&&tokenExp>Date.now()+60000)unlock();else askSignIn(true);
-  });
+  tc=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPE+' openid email',callback:onToken,error_callback:e=>{pending=null;if(!unlocked)chooser(lastWho(),e&&e.type==='popup_closed'?'The Google window was closed before finishing. Try again.':'Sign-in didn\'t work'+(e&&e.message?': '+esc(e.message):'')+'. Try again.')}});
+  if(token&&tokenExp>Date.now()+60000)unlock();else chooser();
 }
 function start(){gate('<p>Loading…</p>');boot()}
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
