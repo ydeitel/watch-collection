@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Watch Collection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a family's watch box, kept like a dealer's catalogue: calm and exact.
+   IDEA: a dealer's stock cards: brand, model, the specs that matter, price.
+   PICTURE: clean spec cards coloured by person, plus a bezel dial tracking the brand review.
+   COLOUR and TYPE: white tray, black ink, sapphire blue accent, one colour per person; Archivo wide for heads.
+   LAYOUT: title and section tabs up top, person switcher, filter column beside a card grid; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1012);--ink:light-dark(#111,#eceae6);--mute:light-dark(#5d5f66,#a3a5ab);--line:light-dark(#e3e3e6,#2a2c31);--soft:light-dark(#f5f5f7,#17191d);--tray:light-dark(#f1f1f3,#1a1c20);--blue:light-dark(#1747c9,#7b9bff);--blueb:light-dark(#e8eefc,#17213d);--skip:light-dark(#83858c,#80838b);
+ --josh:light-dark(#1747c9,#7b9bff);--doug:light-dark(#a8441a,#f08a5d);--pnini:light-dark(#8a2c7a,#e08ad0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header.site{padding:28px 0 0;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+h1{font-stretch:120%;font-weight:800;font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0}
+.tagline{margin:6px 0 0;color:var(--mute)}
+.nav{display:flex;flex-wrap:wrap;gap:4px;border-bottom:3px solid var(--ink);margin-top:20px;position:sticky;top:0;background:var(--bg);z-index:6;padding-top:8px}
+.nav a{font-weight:700;font-stretch:110%;font-size:17px;color:var(--mute);text-decoration:none;padding:10px 16px 12px;border-radius:8px 8px 0 0;min-height:44px;display:inline-flex;align-items:center}
+.nav a[aria-current=page]{color:var(--bg);background:var(--ink)}
+.nav a:hover{color:var(--ink)}.nav a[aria-current=page]:hover{color:var(--bg)}
+#personBar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:14px 0 4px}
+#personBar span{font-size:14px;color:var(--mute);margin-right:4px}
+.pill,.chip,.rtab{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;cursor:pointer}
+.pill{font-size:15px;padding:8px 16px;min-height:44px}
+.pill[aria-pressed=true],.rtab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pill[data-p=Josh][aria-pressed=true]{background:var(--josh);border-color:var(--josh);color:#fff}
+.pill[data-p=Doug][aria-pressed=true]{background:var(--doug);border-color:var(--doug);color:#fff}
+.pill[data-p=Pnini][aria-pressed=true]{background:var(--pnini);border-color:var(--pnini);color:#fff}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;padding:18px 0 40px}
+.side{position:sticky;top:70px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;padding-right:6px}
+.wsearch{width:100%;margin:0 0 10px}.fhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.clear{font:inherit;font-size:14px;color:var(--blue);background:none;border:0;cursor:pointer;min-height:36px;text-decoration:underline}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:10px 0 12px}
+legend{font-size:13px;font-weight:700;color:var(--mute);padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.chip{font-size:13.5px;font-weight:500;padding:5px 10px;min-height:34px;border-radius:8px}
+.chip span{color:var(--mute);font-variant-numeric:tabular-nums;margin-left:2px}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}.chip[aria-pressed=true] span{color:#dfe6ff}
+.toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.sum{display:flex;flex-wrap:wrap;gap:22px;font-size:14px;color:var(--mute)}
+.sum b{display:block;font-size:24px;font-stretch:112%;color:var(--ink);line-height:1.1}
+select,input[type=search]{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.card{background:var(--tray);border-radius:14px;padding:16px 18px;border-top:4px solid var(--mute)}
+.card.p-Josh{border-top-color:var(--josh)}.card.p-Doug{border-top-color:var(--doug)}.card.p-Pnini{border-top-color:var(--pnini)}
+.pic{display:flex;justify-content:center;align-items:flex-start;filter:drop-shadow(0 3px 4px rgba(0,0,0,.18))}
+.brandline{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.brand{font-size:13px;font-weight:700;text-transform:uppercase;color:var(--mute);letter-spacing:.3px}
+.card h3{margin:2px 0 4px;font-size:19px;line-height:1.2;font-stretch:108%}
+.sub{margin:0;font-size:14px;color:var(--mute)}
+.priceline{margin-top:8px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.priceline b{font-size:18px;font-stretch:110%;white-space:nowrap}.priceline span{font-size:13px;color:var(--mute);white-space:nowrap}
+.when{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.who{font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:999px;color:#fff;background:var(--mute);white-space:nowrap}
+.who.Josh{background:var(--josh)}.who.Doug{background:var(--doug)}.who.Pnini{background:var(--pnini)}
+details summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--blue);margin-top:8px;min-height:32px;display:flex;align-items:center}
+table.spec{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0}
+.spec th{text-align:left;font-weight:500;color:var(--mute);padding:4px 8px 4px 0;vertical-align:top;width:45%}
+.spec td{padding:4px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.lnk{display:inline-flex;align-items:center;min-height:40px;font-size:14px;font-weight:600;color:var(--ink)}
+.empty{color:var(--mute);padding:30px 0}
+.wl{margin-bottom:34px}.wlhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px;border-bottom:1px solid var(--ink);margin-bottom:14px}
+.wlhead h2{margin:0 0 6px;font-stretch:115%;font-size:26px}.wlhead p{margin:0 0 6px;color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}.acts.confirm{flex-direction:column;align-items:flex-start;text-align:left;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.acts.confirm p{margin:0}.acts .actrow{display:flex;gap:8px;flex-wrap:wrap}.acts label{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.acts input[type=date]{font:inherit;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);color:var(--ink)}.mv{font:inherit;font-size:14px;font-weight:600;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}.mv.ghost{background:transparent;color:var(--ink);border-color:var(--line)}.actmsg{font-size:14px;margin:4px 0 0;color:var(--mute)}.actmsg.err{color:light-dark(#b3261e,#ff8a80)}#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;transition:.2s;pointer-events:none;max-width:90vw;z-index:20}#toast.show{opacity:1;transform:translateX(-50%)}
+.rs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 20px;background:var(--tray);border-radius:14px;padding:14px 16px;margin:0 0 14px}.rsi>div{margin-top:2px}.rsi b{font-size:18px}.rates b{font-size:15px}.tiny{font-size:12.5px;margin:4px 0 0}.mv.sm{min-height:32px;padding:2px 10px;font-size:13px;margin-left:6px}.savform{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.savform input{font:inherit;width:130px;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);color:var(--ink)}
+.addb{white-space:nowrap}.edl{font:inherit;font-size:13px;background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;padding:4px 0;margin:2px 0 0}
+body.noscroll{overflow:hidden}.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px}.dlg[hidden]{display:none!important}
+.dlgbox{background:var(--bg);color:var(--ink);border-radius:16px;width:min(1040px,100%);box-shadow:0 20px 60px rgba(0,0,0,.3)}.dlghead,.dlgfoot{display:flex;align-items:center;gap:10px;padding:14px 18px}.dlghead{justify-content:space-between;border-bottom:1px solid var(--line)}.dlghead h2{margin:0;font-size:22px}
+.dlgfoot{justify-content:flex-end;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--bg);border-radius:0 0 16px 16px;flex-wrap:wrap}.dlgfoot .actmsg{margin:0 auto 0 0;flex:1 1 200px}
+.dlgbody{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px 22px;padding:6px 18px 10px}.fprice fieldset{position:sticky;top:0}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.fgrid label,.fprice label{display:flex;flex-direction:column;gap:4px;font-size:13.5px;font-weight:600;color:var(--mute)}
+.fgrid input,.fgrid select{font:inherit;font-size:15px;font-weight:400;color:var(--ink);min-height:42px;border:1px solid var(--line);border-radius:8px;padding:6px 9px;background:var(--bg)}.fgrid label[hidden]{display:none}
+.feats{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 10px}.feats label.ck{display:inline-flex!important;flex-direction:row!important;gap:6px;align-items:center;font-size:14.5px;font-weight:500;color:var(--ink);min-height:32px;text-align:left}.feats label.ck input{width:18px;height:18px;margin:0}
+@media(max-width:760px){.dlg{padding:0}.dlgbox{border-radius:0;min-height:100%}.dlgbody{grid-template-columns:1fr}.fprice fieldset{position:static}.dlgfoot{border-radius:0}}
+.ooflink{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}.oofintro{margin:14px 0 4px}#v-oof .card{opacity:.85}.oof{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}.oof summary{font-size:17px}
+.oof .card{opacity:.75}
+/* brands */
+.bbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:18px 0 6px}
+.bbar input{flex:1 1 240px}
+.bchips{display:flex;flex-wrap:wrap;gap:6px}.bfrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:4px 0}.bfrow>.sub{min-width:104px;white-space:nowrap}.bclear{margin-left:auto}.bmore{margin:2px 0}.bmore>summary{cursor:pointer;font-weight:600;padding:6px 0;color:var(--blue)}.bmore[open]>summary{color:var(--mute);font-weight:500}.prow{align-items:flex-start}.prow>.sub{padding-top:10px}.pbox{flex:1 1 420px;max-width:640px}.pins{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pins label{display:flex!important;flex-direction:row!important;align-items:center;gap:4px;font-weight:600}.pins input{font:inherit;width:120px;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);color:var(--ink)}
+.dual{position:relative;height:36px;margin:6px 10px 0}.dual .track{position:absolute;left:0;right:0;top:16px;height:4px;border-radius:2px;background:var(--line)}.dual .fill{position:absolute;top:0;height:4px;border-radius:2px;background:var(--blue)}
+.dual input[type=range]{position:absolute;left:-10px;right:-10px;width:calc(100% + 20px);top:6px;margin:0;height:24px;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.dual input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:22px;height:22px;border-radius:50%;background:var(--bg);border:2px solid var(--blue);cursor:grab;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.dual input[type=range]::-moz-range-thumb{pointer-events:auto;width:18px;height:18px;border-radius:50%;background:var(--bg);border:2px solid var(--blue);cursor:grab}
+.dual input[type=range]::-webkit-slider-runnable-track{background:none}.dual input[type=range]::-moz-range-track{background:none}
+.pticks{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute);margin:0 0 4px}.pquick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.aibox{background:var(--blueb);border-radius:14px;padding:14px 16px;margin:18px 0 6px}.aibox label{display:block;margin-bottom:8px}.aiin{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}.aiin textarea{flex:1 1 320px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--ink);resize:vertical;min-height:52px}
+.airecent{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-top:8px}.airecent .clear{font-size:13px}.aires{background:var(--bg);border-radius:10px;padding:12px 14px;margin-top:10px}.aires>p:first-child{margin-top:0}
+.ailist{margin:8px 0;padding-left:22px}.ailist li{margin:0 0 8px}.ainame{font:inherit;font-weight:700;background:none;border:0;padding:0;color:var(--blue);cursor:pointer;text-decoration:underline}
+.btile.flash{outline:3px solid var(--blue);outline-offset:2px}
+.kf{font-size:13px;color:var(--mute);margin:4px 0 2px}
+.bchips button{font-size:14px;padding:6px 12px;min-height:40px}
+.bchips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.letter{font-stretch:120%;font-size:28px;margin:26px 0 8px;border-bottom:1px solid var(--line)}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.btile{background:var(--tray);border-radius:12px;padding:12px 14px}
+.bn{font-weight:700;font-size:17px;font-stretch:108%}
+.btile.has{background:var(--blueb)}.keyblue{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--blueb);border:1px solid var(--blue);vertical-align:-1px}
+.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:8px}
+.cnum{background:var(--bg);border-radius:8px;padding:4px 6px;text-align:center;line-height:1.15}
+.cnum b{display:block;font-size:20px;font-stretch:112%;font-variant-numeric:tabular-nums}
+.cnum span{font-size:11.5px;color:var(--mute)}
+.cnum.zero b{color:var(--line)}
+.cnum.p-Josh:not(.zero) b{color:var(--josh)}.cnum.p-Doug:not(.zero) b{color:var(--doug)}.cnum.p-Pnini:not(.zero) b{color:var(--pnini)}
+.brk{font-size:13px;color:var(--mute);margin:6px 0 0}
+.miss{font-size:11.5px;font-weight:700;color:var(--doug);margin-left:4px}
+.sync{font-size:13.5px;color:var(--mute);margin:6px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.sync .dot{width:8px;height:8px;border-radius:50%;background:light-dark(#1a8a4a,#5fd38a);display:inline-block}
+.sync .clear{min-height:28px;font-size:13.5px}
+.bd{font-size:14px;margin:6px 0 0;line-height:1.5}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:13.5px;color:var(--mute);margin-top:3px;align-items:center}
+.tag{font-size:12px;font-weight:600;padding:1px 7px;border-radius:4px;border:1px solid var(--line);color:var(--ink);white-space:nowrap}
+.new{font-size:12px;font-weight:700;color:var(--blue)}
+/* review */
+.rtop{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:20px;align-items:center;padding:20px 0 8px}
+.rtop p{color:var(--mute);margin:0;max-width:62ch}
+.stats{display:flex;flex-wrap:wrap;gap:18px;margin-top:12px;font-size:14px}
+.stats b{font-size:22px;font-stretch:112%;display:block;line-height:1.1}
+#rDial{width:200px;height:200px}
+.rbar{position:sticky;top:62px;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
+.rtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.rtab{font-size:15px;padding:8px 14px;min-height:44px}.rtab span{opacity:.7;margin-left:4px}
+.rf{display:flex;flex-wrap:wrap;gap:8px}.rf input{flex:1 1 220px}
+.warn{background:var(--soft);border-left:3px solid var(--skip);padding:8px 12px;font-size:14px;margin:8px 0 0;display:none}
+h2.grp{font-stretch:112%;font-size:20px;margin:28px 0 4px;padding-bottom:6px;border-bottom:1px solid var(--ink);display:flex;justify-content:space-between}
+h2.grp small{font-weight:500;font-size:14px;color:var(--mute)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:start;padding:16px 0;border-bottom:1px solid var(--line)}
+.row.add,.row.added{background:linear-gradient(90deg,var(--blueb),transparent 70%)}.row.skip .nm{color:var(--mute)}
+.nm{font-weight:700;font-size:18px;font-stretch:108%}
+.price{white-space:nowrap;letter-spacing:1px;color:var(--ink)}.price i{font-style:normal;opacity:.25}
+.t{font-size:15px;margin-top:6px;max-width:72ch}
+.act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.act a,.act button,.done{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:0 14px;border-radius:8px;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer;white-space:nowrap}
+.web{border:1px solid var(--line);color:var(--ink);background:var(--bg)}.web.find{color:var(--mute);border-style:dashed}
+.b-add{border:1px solid var(--blue);color:var(--blue);background:var(--bg)}.b-add[aria-pressed=true]{background:var(--blue);color:#fff}
+.b-skip{border:1px solid var(--skip);color:var(--skip);background:var(--bg)}.b-skip[aria-pressed=true]{background:var(--skip);color:var(--bg)}
+.done{color:var(--blue);border:1px solid var(--blue)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;padding:22px 0}
+.calc h2{font-stretch:115%;font-size:28px;margin:0 0 4px}
+.kin select#kLoad{width:100%;margin:14px 0 6px}
+.kgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kgrid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:6px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+label input,label select{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink)}
+label.one{flex-direction:row;align-items:center;max-width:180px}
+.kres{background:var(--tray);border-radius:16px;padding:22px}
+.kbig{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:8px}
+.kbig span{font-size:14px;color:var(--mute);width:100%}.kbig b{font-size:clamp(36px,6vw,52px);font-stretch:115%;line-height:1}.kbig em{font-style:normal;font-size:20px;color:var(--mute)}
+.kset{display:grid;gap:4px;padding-bottom:30px;max-width:900px}
+.buy{color:light-dark(#137a3a,#5fd38a)}
+footer{padding:20px 0 50px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+.mfilters{display:none}
+@media(max-width:860px){.calc{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.side{position:static;max-height:none;display:none}.mfilters{display:block;margin-bottom:12px}.mfilters summary{font-size:16px}}
+@media(max-width:640px){.rtop{grid-template-columns:1fr}#rDial{width:150px;height:150px;justify-self:center}.row{grid-template-columns:1fr}.act{justify-content:flex-start}.rbar{position:static}.card{padding:14px}.nav a{padding:8px 10px 10px;font-size:15px}}
+.nlbox{background:var(--tray);border-radius:12px;padding:12px 14px;margin:0 0 16px;grid-column:1/-1}.nlbox label{display:block;font-weight:700;margin:0 0 6px}.nlrow{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}.nlrow textarea{flex:1 1 320px;font:inherit;font-size:15px;min-height:52px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink);resize:vertical}.nlrow .mv{min-height:44px}
+</style></head><body>
+<div class="wrap">
+<header class="site"><div><h1>Watch Collection</h1><p class="tagline">Josh, Doug and Pnini: what we own, what we want, and every brand we follow.</p><p class="sync" id="sync"></p></div></header>
+<nav class="nav" aria-label="Sections"><a href="#collection">Collection</a><a href="#wishlists">Wishlists</a><a href="#oof">Out of Favor</a><a href="#brands">Brands</a><a href="#review">Brand review</a></nav>
+<div id="personBar" role="group" aria-label="Person"><span>Showing</span><button class="pill" data-p="all">Everyone</button><button class="pill" data-p="Josh">Josh</button><button class="pill" data-p="Doug">Doug</button><button class="pill" data-p="Pnini">Pnini</button></div>
+
+<section id="v-collection" hidden>
+ <div class="layout"><aside class="side" id="cFilters"></aside>
+ <div><details class="mfilters" id="cmf"><summary>Filters</summary><div id="cFiltersM"></div></details>
+  <input id="cq" class="wsearch" type="search" placeholder="Search brand, model or reference" aria-label="Search watches">
+  <div class="toolbar"><div class="sum" id="cSum"></div><button class="mv addb" data-addwatch>+ Add watch</button><label><span class="sub">Sort </span><select id="cSort"><option value="brand">Brand A–Z</option><option value="newest">Newest first</option><option value="priceUp">Price, low to high</option><option value="priceDown">Price, high to low</option><option value="size">Case size</option><option value="thin">Thinnest first</option></select></label></div>
+  <div class="grid" id="cGrid"></div></div></div>
+</section>
+
+<section id="v-wishlists" hidden>
+ <div class="layout"><aside class="side" id="wFilters"></aside>
+ <div><details class="mfilters" id="wmf"><summary>Filters</summary><div id="wFiltersM"></div></details>
+  <div id="wSettings"></div>
+  <input id="wq" class="wsearch" type="search" placeholder="Search brand, model or reference" aria-label="Search wishlist">
+  <div class="toolbar"><button class="mv addb" data-addwatch>+ Add watch</button><label><span class="sub">Sort </span><select id="wSort"><option value="brand">Brand A–Z</option><option value="priceUp">Price, low to high</option><option value="priceDown">Price, high to low</option><option value="size">Case size</option><option value="thin">Thinnest first</option></select></label></div>
+  <div id="wBody"></div></div></div>
+</section>
+
+<section id="v-oof" hidden>
+ <p class="sub oofintro">Watches that were on a wishlist but aren't wanted any more (the sheet's Out of Favor tab). They still count on the Brands page.</p>
+ <div class="layout"><aside class="side" id="oFilters"></aside>
+ <div><details class="mfilters" id="omf"><summary>Filters</summary><div id="oFiltersM"></div></details>
+  <input id="oq" class="wsearch" type="search" placeholder="Search brand, model or reference" aria-label="Search out of favor">
+  <div class="toolbar"><div class="sum" id="oSum"></div><label><span class="sub">Sort </span><select id="oSort"><option value="brand">Brand A–Z</option><option value="priceUp">Price, low to high</option><option value="priceDown">Price, high to low</option><option value="size">Case size</option><option value="thin">Thinnest first</option></select></label></div>
+  <div class="grid" id="oGrid"></div></div></div>
+</section>
+<section id="v-brands" hidden>
+ <form id="aiForm" class="aibox"><label for="aiQ"><b>Describe the watch you want</b> <span class="sub">and Claude will pick the brands that fit, from the brands your filters show.</span></label>
+  <div class="aiin"><textarea id="aiQ" rows="2" placeholder="e.g. Round, about 38 mm, steel bracelet, green or salmon textured dial, small seconds, dressy but tough enough for daily wear, under $2,000"></textarea><button class="mv go" type="submit">Find brands</button></div>
+  <div id="aiRecent" class="airecent"></div><p class="sub tiny" id="aiNote"></p><div id="aiOut" aria-live="polite"></div></form>
+ <div class="bbar"><input id="bq" type="search" placeholder="Search brand, country or description" aria-label="Search brands">
+  <select id="bCountry" aria-label="Country"><option value="">Any country</option></select>
+  <select id="bMove" aria-label="Winding"><option value="">Any movement</option><option value="A">Makes automatics</option><option value="H">Hand-wound only</option><option value="Q">Quartz, no-seconds model</option></select></div>
+ <div class="bfrow"><span class="sub">Status</span><div id="bStatus" class="bchips" role="group" aria-label="Status"><button class="pill" data-s="all" aria-pressed="true">All brands</button><button class="pill" data-s="listed" aria-pressed="false">On our lists</button><button class="pill" data-s="own" aria-pressed="false">In a collection</button><button class="pill" data-s="wish" aria-pressed="false">On a wishlist</button><button class="pill" data-s="oof" aria-pressed="false">Out of Favor</button><button class="pill" data-s="none" aria-pressed="false">Not on our lists yet</button></div></div>
+ <details class="bmore" id="bMore"><summary id="bMoreSum">More filters: price, kind, movements, complications, case, size, style</summary>
+ <div class="bfrow prow"><span class="sub">Price</span><div class="pbox">
+  <div class="pins"><label>From $<input id="pMin" type="number" inputmode="numeric" min="0" step="50" placeholder="0"></label><span class="sub">to</span><label>$<input id="pMax" type="number" inputmode="numeric" min="0" step="50" placeholder="no limit"></label><button class="clear" id="pClear" hidden>Clear price</button></div>
+  <div class="dual" id="pDual"><div class="track"><div class="fill" id="pFill"></div></div><input type="range" id="pLo" min="0" max="1000" step="1" value="0" aria-label="Lowest price"><input type="range" id="pHi" min="0" max="1000" step="1" value="1000" aria-label="Highest price"></div>
+  <div class="pticks" aria-hidden="true"><span>$0</span><span>$500</span><span>$1k</span><span>$3k</span><span>$10k</span><span>$50k</span><span>No limit</span></div>
+  <div class="pquick bchips" id="pBandsBox" role="group" aria-label="Price bands"></div>
+ </div></div>
+ <div class="bfrow"><span class="sub">Kind</span><div id="bKind" class="bchips" role="group" aria-label="Kind of brand"></div></div>
+ <div class="bfrow"><span class="sub">Movements</span><div id="bMv" class="bchips" role="group" aria-label="Movements"></div></div>
+ <div class="bfrow"><span class="sub">Complications</span><div id="bCx" class="bchips" role="group" aria-label="Complications"></div></div>
+ <div class="bfrow"><span class="sub">Case</span><div id="bMt" class="bchips" role="group" aria-label="Case material"></div></div>
+ <div class="bfrow"><span class="sub">Size</span><div id="bSz" class="bchips" role="group" aria-label="Case size"></div></div>
+ <div class="bfrow"><span class="sub">Known for</span><div id="bFor" class="bchips" role="group" aria-label="Known for"></div></div>
+ </details>
+ <div class="bfrow"><span class="sub">Whose</span><div id="bWho" class="bchips" role="group" aria-label="Person"><button class="pill" data-w="all" aria-pressed="true">Everyone</button><button class="pill" data-w="Josh" aria-pressed="false">Josh</button><button class="pill" data-w="Doug" aria-pressed="false">Doug</button><button class="pill" data-w="Pnini" aria-pressed="false">Pnini</button></div></div>
+ <div class="toolbar"><div><p class="sub" id="bCount"></p><button class="clear" id="bReset" hidden>Clear all filters</button></div><label><span class="sub">Sort </span><select id="bSort"><option value="az">A–Z</option><option value="most">Most watches first</option><option value="cheap">Price, low to high</option><option value="dear">Price, high to low</option></select></label></div>
+ <div id="bList"></div>
+</section>
+
+<section id="v-review" hidden>
+ <div class="rtop"><div><p>Mechanical brands that aren't on the list yet. Open each website, then mark it <b>Add</b> or <b>Skip</b>. Brands you mark Add wait in "Waiting to add" until Claude puts them in the sheet, then move to "Added to sheet". Skipped brands keep their own list so you can come back to them.</p>
+  <div class="stats"><div><b id="rsLeft">–</b>to review</div><div><b id="rsAdd" style="color:var(--blue)">–</b>waiting to add</div><div><b id="rsDone" style="color:var(--blue)">–</b>added to sheet</div><div><b id="rsSkip">–</b>skipped</div></div></div>
+  <svg id="rDial" viewBox="0 0 200 200" role="img" aria-label="Review progress"></svg></div>
+ <div class="rbar"><div class="rtabs" role="group" aria-label="Show">
+  <button class="rtab" data-v="todo" aria-pressed="true">To review<span id="rcTodo"></span></button><button class="rtab" data-v="add" aria-pressed="false">Waiting to add<span id="rcAdd"></span></button><button class="rtab" data-v="added" aria-pressed="false">Added to sheet<span id="rcDone"></span></button><button class="rtab" data-v="skip" aria-pressed="false">Skipped<span id="rcSkip"></span></button><button class="rtab" data-v="all" aria-pressed="false">All<span id="rcAll"></span></button></div>
+  <div class="rf"><input id="rq" type="search" placeholder="Search brand, country or note" aria-label="Search"><select id="rg" aria-label="Group"><option value="">All groups</option></select><select id="rm" aria-label="Movement"><option value="">Any movement</option><option value="A">Makes automatics</option><option value="H">Hand-wound only</option><option value="Q">Quartz, no-seconds model</option></select><select id="rp" aria-label="Price"><option value="">Any price</option><option value="1">$ under $500</option><option value="2">$$ $500–2,000</option><option value="3">$$$ $2,000–10,000</option><option value="4">$$$$ $10,000–50,000</option><option value="5">$$$$$ over $50,000</option></select></div>
+  <p class="warn" id="rWarn">Your choices can't be saved to your account right now, so they're kept in this browser only. Claude won't be able to read them until the page reconnects.</p></div>
+ <div id="rList"></div>
+</section>
+
+<div id="addDlg" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="addTitle"></div>
+<footer id="foot">Watches, wishlists, Out of Favor watches, brands, exchange rates and Josh's savings are read live from the Watch Collection Google Sheet when your Google Sheets connector is on (checked every few minutes); otherwise the page shows the copy saved on 2 Dec 2026. Adding, editing or moving a watch here writes straight into the sheet. Brand counts are worked out from the Watches and Out of Favor tabs, so they update when you add a watch.</footer>
+</div>
