@@ -570,7 +570,9 @@ async function submitForm(){
     if(was){const nw=prep(row,0,was._oof);nw._i=was._i;if(was._oof)OOF=OOF.map(x=>x===was?nw:x);else WATCHES=WATCHES.map(x=>x===was?nw:x)}
     else{WATCHES=[...WATCHES,{...prep(row,0,false),_i:'n'+Date.now()}]}
     if(!D.brands.some(b=>bkey(b.n)===bkey(o.Brand)))D.brands=[...D.brands,{n:o.Brand,j:'',d:'',p:''}];
-    countBrands();closeForm();route();toast(was?`Saved changes to ${o.Brand} ${o.Model}.`:`Added ${o.Brand} ${o.Model} to ${o['Added For']}'s ${/^\d{4}/.test(o['Acquired/Wish'])?'collection':'wishlist'}.`);
+    const missing=was?[]:SPEC_KEYS.filter(k=>!String(o[k]??'').trim()).concat(o._price==null?['Price']:[]);
+    let queued=false;if(missing.length){try{queued=await queueComplete(o,missing)}catch(e){}}
+    countBrands();closeForm();route();toast(was?`Saved changes to ${o.Brand} ${o.Model}.`:`Added ${o.Brand} ${o.Model} to ${o['Added For']}'s ${/^\d{4}/.test(o['Acquired/Wish'])?'collection':'wishlist'}.`+(queued?' Claude will fill in the missing details within about an hour.':''));
     try{await mcpRef.invalidate('Google Sheets','get_values')}catch(e){}
   }catch(e){msg.className='actmsg err';msg.textContent=ERRTXT[e&&e.code]||(e&&e.message)||'Something went wrong; nothing was changed.';$('fSave').disabled=false}
 }
@@ -583,6 +585,14 @@ document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#ad
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#nlGo'))describeWatch()});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#nlAsk'))askClaude()});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cancelreq]');if(b)cancelReq(b.dataset.cancelreq)});
+const SPEC_KEYS=['Model Number','Movement Number','Movement Type & Features','Accuracy','Reserve/Battery','Dial Color','Lume','Date?','Crystal','Band Material','Band Style','Crown','Water','Case (mm)','Lug-to-Lug (mm)','Lug Width (mm)','Thickness (mm)','Web Page','Available From'];
+async function queueComplete(o,missing){
+  const s=await reqStore();if(!s)return false;
+  const me=(window.__wcUser&&window.__wcUser().name)||'';
+  await s.collection('requests').doc('r'+Date.now()).set({type:'complete',text:`Fill in the missing details for ${o.Brand} ${o.Model}${o['Model Number']?' ('+o['Model Number']+')':''}`,
+    brand:o.Brand,model:o.Model,ref:o['Model Number']||'',forWho:o['Added For'],from:me,missing,status:'pending',at:new Date().toISOString()});
+  return true;
+}
 /* ---------- "Ask Claude" queue (stored in the sheet's SiteData tab; a scheduled Claude task picks it up) ---------- */
 let reqDb=null, reqs=[];
 async function reqStore(){if(reqDb)return reqDb;try{if(window.claude&&claude.use)reqDb=await claude.use('db')}catch(e){reqDb=null}return reqDb}
