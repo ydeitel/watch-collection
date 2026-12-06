@@ -455,7 +455,7 @@ function openForm(w){
   const dl=(id,arr)=>`<datalist id="${id}">${arr.map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`;
   $('addDlg').innerHTML=`<div class="dlgbox"><form id="addForm" novalidate>
   <div class="dlghead"><h2 id="addTitle">${w?'Edit watch':'Add a watch'}</h2><button type="button" class="mv ghost" data-close>Close</button></div>
-  <div class="dlgbody">${w?'':`<div class="nlbox"><label for="nlIn">Describe it and I'll fill in the rest</label><div class="nlrow"><textarea id="nlIn" rows="2" placeholder="e.g. Christopher Ward C1 Moonphase 37mm on leather for Doug's wishlist · or · I bought a Hamilton Khaki Field 38 yesterday in Israel for 2,100 shekels"></textarea><button type="button" class="mv" id="nlGo">Look it up</button></div><p id="nlMsg" class="actmsg" role="status"></p></div>`}<div class="fcol">
+  <div class="dlgbody">${w?'':`<div class="nlbox"><label for="nlIn">Just describe the watch</label><div class="nlrow"><textarea id="nlIn" rows="2" placeholder="e.g. Christopher Ward C1 Moonphase 37mm on leather for Doug's wishlist · or · I bought a Hamilton Khaki Field 38 yesterday in Israel for 2,100 shekels"></textarea><div class="nlbtns"><button type="button" class="mv" id="nlAsk" title="Claude researches it and adds the full row to the sheet, usually within the hour">Ask Claude to add it</button><button type="button" class="mv ghost" id="nlGo" title="Fill in this form right now (needs an AI key on the website)">Fill in the form now</button></div></div><p class="actmsg">Ask Claude: it looks up the official specs and price and adds the watch for you within about an hour. Or fill in the form now and check it yourself.</p><p id="nlMsg" class="actmsg" role="status"></p></div>`}<div class="fcol">
    <fieldset><legend>The watch</legend><div class="fgrid">
     ${fld('Brand *','fBrand',g('Brand')||'','list="dlBrands" required autocomplete="off"')}${fld('Model *','fModel',g('Model'),'required')}
     <label>For *<select id="fWho">${PEOPLE.map(p=>`<option ${(w?w._who:(person!=='all'?person:((window.__wcUser&&window.__wcUser().name)||'Josh')))===p?'selected':''}>${p}</option>`).join('')}</select></label>
@@ -581,6 +581,35 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#addForm'))formCalc()});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#nlGo'))describeWatch()});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#nlAsk'))askClaude()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cancelreq]');if(b)cancelReq(b.dataset.cancelreq)});
+/* ---------- "Ask Claude" queue (stored in the sheet's SiteData tab; a scheduled Claude task picks it up) ---------- */
+let reqDb=null, reqs=[];
+async function reqStore(){if(reqDb)return reqDb;try{if(window.claude&&claude.use)reqDb=await claude.use('db')}catch(e){reqDb=null}return reqDb}
+async function askClaude(){
+  const txt=($('nlIn').value||'').trim(), msg=$('nlMsg');
+  if(!txt){msg.className='actmsg err';msg.textContent='Describe the watch first.';$('nlIn').focus();return}
+  const s=await reqStore();if(!s){msg.className='actmsg err';msg.textContent='Can\'t reach the sheet right now. Try again in a moment.';return}
+  const me=(window.__wcUser&&window.__wcUser().name)||'';
+  const forWho=$('fWho')?$('fWho').value:'', status=$('fStatus')?$('fStatus').value:'wish';
+  const id='r'+Date.now();
+  $('nlAsk').disabled=true;msg.className='actmsg';msg.textContent='Sending to Claude…';
+  try{await s.collection('requests').doc(id).set({text:txt,from:me,forWho,list:status==='own'?'collection':'wishlist',status:'pending',at:new Date().toISOString()});
+    closeForm();toast('Sent to Claude. It will be added to the sheet within about an hour.');}
+  catch(e){msg.className='actmsg err';msg.textContent='Couldn\'t send: '+((e&&e.message)||e);$('nlAsk').disabled=false}
+}
+async function cancelReq(id){const s=await reqStore();if(!s)return;try{await s.collection('requests').doc(id).delete()}catch(e){toast('Couldn\'t cancel that request.')}}
+function renderReqs(){
+  const show=reqs.filter(r=>r.status==='pending'||((r.status==='done'||r.status==='failed')&&Date.now()-Date.parse(r.doneAt||r.at)<3*86400000))
+    .sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  const lab={pending:'Waiting for Claude',working:'Claude is on it',done:'Added',failed:'Couldn\'t add'};
+  const h=show.length?`<h3>Requests to Claude</h3><ul>${show.map(r=>`<li><span class="st ${esc(r.status)}">${esc(lab[r.status]||r.status)}</span><span class="rt">${esc(r.text)}${r.note?` <span class="sub">— ${esc(r.note)}</span>`:''}</span>${r.status==='pending'?`<button data-cancelreq="${esc(r.id)}">Cancel</button>`:''}</li>`).join('')}</ul>`:'';
+  document.querySelectorAll('[data-reqs]').forEach(el=>el.innerHTML=h);
+}
+(async()=>{const s=await reqStore();if(!s)return;
+  s.collection('requests').onSnapshot(snap=>{const was=reqs.filter(r=>r.status==='pending').map(r=>r.id);
+    reqs=snap.docs.map(d=>({id:d.id,...(d.data()||{})}));renderReqs();
+    if(was.some(id=>{const r=reqs.find(x=>x.id===id);return r&&r.status==='done'})&&mcpRef){try{mcpRef.invalidate('Google Sheets','get_values')}catch(e){}}},()=>{})})();
 document.addEventListener('keydown',e=>{if(e.target.id==='nlIn'&&e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();describeWatch()}});
 let nlBusy=false;
 async function describeWatch(){

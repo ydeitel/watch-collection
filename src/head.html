@@ -159,6 +159,7 @@ footer{padding:20px 0 50px;color:var(--mute);font-size:14px;border-top:1px solid
 @media(max-width:860px){.calc{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.side{position:static;max-height:none;display:none}.mfilters{display:block;margin-bottom:12px}.mfilters summary{font-size:16px}}
 @media(max-width:640px){.rtop{grid-template-columns:1fr}#rDial{width:150px;height:150px;justify-self:center}.row{grid-template-columns:1fr}.act{justify-content:flex-start}.rbar{position:static}.card{padding:14px}.nav a{padding:8px 10px 10px;font-size:15px}}
 .nlbox{background:var(--tray);border-radius:12px;padding:12px 14px;margin:0 0 16px;grid-column:1/-1}.nlbox label{display:block;font-weight:700;margin:0 0 6px}.nlrow{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}.nlrow textarea{flex:1 1 320px;font:inherit;font-size:15px;min-height:52px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink);resize:vertical}.nlrow .mv{min-height:44px}
+.reqs:empty{display:none}.reqs{background:var(--tray);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:14.5px}.reqs h3{margin:0 0 6px;font-size:15px}.reqs ul{list-style:none;margin:0;padding:0}.reqs li{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;padding:4px 0;border-top:1px solid var(--line)}.reqs li:first-child{border-top:0}.reqs .st{font-weight:700;font-size:12.5px;padding:1px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}.reqs .st.done{color:light-dark(#1b7a3a,#7fd89b)}.reqs .st.failed{color:light-dark(#b3261e,#ff8a80)}.reqs .rt{flex:1 1 240px}.reqs .sub{color:var(--mute)}.reqs button{font:inherit;font-size:13px;background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer}.nlbtns{display:flex;gap:8px;flex-direction:column}.nlbtns .mv{white-space:nowrap}
 </style></head><body>
 <div class="wrap">
 <header class="site"><div><h1>Watch Collection</h1><p class="tagline">Josh, Doug and Pnini: what we own, what we want, and every brand we follow.</p><p class="sync" id="sync"></p></div></header>
@@ -169,7 +170,7 @@ footer{padding:20px 0 50px;color:var(--mute);font-size:14px;border-top:1px solid
  <div class="layout"><aside class="side" id="cFilters"></aside>
  <div><details class="mfilters" id="cmf"><summary>Filters</summary><div id="cFiltersM"></div></details>
   <input id="cq" class="wsearch" type="search" placeholder="Search brand, model or reference" aria-label="Search watches">
-  <div class="toolbar"><div class="sum" id="cSum"></div><button class="mv addb" data-addwatch>+ Add watch</button><label><span class="sub">Sort </span><select id="cSort"><option value="brand">Brand A–Z</option><option value="newest">Newest first</option><option value="priceUp">Price, low to high</option><option value="priceDown">Price, high to low</option><option value="size">Case size</option><option value="thin">Thinnest first</option></select></label></div>
+  <div class="reqs" data-reqs></div><div class="toolbar"><div class="sum" id="cSum"></div><button class="mv addb" data-addwatch>+ Add watch</button><label><span class="sub">Sort </span><select id="cSort"><option value="brand">Brand A–Z</option><option value="newest">Newest first</option><option value="priceUp">Price, low to high</option><option value="priceDown">Price, high to low</option><option value="size">Case size</option><option value="thin">Thinnest first</option></select></label></div>
   <div class="grid" id="cGrid"></div></div></div>
 </section>
 
@@ -178,7 +179,7 @@ footer{padding:20px 0 50px;color:var(--mute);font-size:14px;border-top:1px solid
  <div><details class="mfilters" id="wmf"><summary>Filters</summary><div id="wFiltersM"></div></details>
   <div id="wSettings"></div>
   <input id="wq" class="wsearch" type="search" placeholder="Search brand, model or reference" aria-label="Search wishlist">
-  <div class="toolbar"><button class="mv addb" data-addwatch>+ Add watch</button><label><span class="sub">Sort </span><select id="wSort"><option value="brand">Brand A–Z</option><option value="priceUp">Price, low to high</option><option value="priceDown">Price, high to low</option><option value="size">Case size</option><option value="thin">Thinnest first</option></select></label></div>
+  <div class="reqs" data-reqs></div><div class="toolbar"><button class="mv addb" data-addwatch>+ Add watch</button><label><span class="sub">Sort </span><select id="wSort"><option value="brand">Brand A–Z</option><option value="priceUp">Price, low to high</option><option value="priceDown">Price, high to low</option><option value="size">Case size</option><option value="thin">Thinnest first</option></select></label></div>
   <div id="wBody"></div></div></div>
 </section>
 

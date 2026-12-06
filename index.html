@@ -159,6 +159,7 @@ footer{padding:20px 0 50px;color:var(--mute);font-size:14px;border-top:1px solid
 @media(max-width:860px){.calc{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.side{position:static;max-height:none;display:none}.mfilters{display:block;margin-bottom:12px}.mfilters summary{font-size:16px}}
 @media(max-width:640px){.rtop{grid-template-columns:1fr}#rDial{width:150px;height:150px;justify-self:center}.row{grid-template-columns:1fr}.act{justify-content:flex-start}.rbar{position:static}.card{padding:14px}.nav a{padding:8px 10px 10px;font-size:15px}}
 .nlbox{background:var(--tray);border-radius:12px;padding:12px 14px;margin:0 0 16px;grid-column:1/-1}.nlbox label{display:block;font-weight:700;margin:0 0 6px}.nlrow{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}.nlrow textarea{flex:1 1 320px;font:inherit;font-size:15px;min-height:52px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink);resize:vertical}.nlrow .mv{min-height:44px}
+.reqs:empty{display:none}.reqs{background:var(--tray);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:14.5px}.reqs h3{margin:0 0 6px;font-size:15px}.reqs ul{list-style:none;margin:0;padding:0}.reqs li{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;padding:4px 0;border-top:1px solid var(--line)}.reqs li:first-child{border-top:0}.reqs .st{font-weight:700;font-size:12.5px;padding:1px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}.reqs .st.done{color:light-dark(#1b7a3a,#7fd89b)}.reqs .st.failed{color:light-dark(#b3261e,#ff8a80)}.reqs .rt{flex:1 1 240px}.reqs .sub{color:var(--mute)}.reqs button{font:inherit;font-size:13px;background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer}.nlbtns{display:flex;gap:8px;flex-direction:column}.nlbtns .mv{white-space:nowrap}
 </style></head><body>
 <div class="wrap">
 <header class="site"><div><h1>Watch Collection</h1><p class="tagline">Josh, Doug and Pnini: what we own, what we want, and every brand we follow.</p><p class="sync" id="sync"></p></div></header>
@@ -169,7 +170,7 @@ footer{padding:20px 0 50px;color:var(--mute);font-size:14px;border-top:1px solid
  <div class="layout"><aside class="side" id="cFilters"></aside>
  <div><details class="mfilters" id="cmf"><summary>Filters</summary><div id="cFiltersM"></div></details>
   <input id="cq" class="wsearch" type="search" placeholder="Search brand, model or reference" aria-label="Search watches">
-  <div class="toolbar"><div class="sum" id="cSum"></div><button class="mv addb" data-addwatch>+ Add watch</button><label><span class="sub">Sort </span><select id="cSort"><option value="brand">Brand A–Z</option><option value="newest">Newest first</option><option value="priceUp">Price, low to high</option><option value="priceDown">Price, high to low</option><option value="size">Case size</option><option value="thin">Thinnest first</option></select></label></div>
+  <div class="reqs" data-reqs></div><div class="toolbar"><div class="sum" id="cSum"></div><button class="mv addb" data-addwatch>+ Add watch</button><label><span class="sub">Sort </span><select id="cSort"><option value="brand">Brand A–Z</option><option value="newest">Newest first</option><option value="priceUp">Price, low to high</option><option value="priceDown">Price, high to low</option><option value="size">Case size</option><option value="thin">Thinnest first</option></select></label></div>
   <div class="grid" id="cGrid"></div></div></div>
 </section>
 
@@ -178,7 +179,7 @@ footer{padding:20px 0 50px;color:var(--mute);font-size:14px;border-top:1px solid
  <div><details class="mfilters" id="wmf"><summary>Filters</summary><div id="wFiltersM"></div></details>
   <div id="wSettings"></div>
   <input id="wq" class="wsearch" type="search" placeholder="Search brand, model or reference" aria-label="Search wishlist">
-  <div class="toolbar"><button class="mv addb" data-addwatch>+ Add watch</button><label><span class="sub">Sort </span><select id="wSort"><option value="brand">Brand A–Z</option><option value="priceUp">Price, low to high</option><option value="priceDown">Price, high to low</option><option value="size">Case size</option><option value="thin">Thinnest first</option></select></label></div>
+  <div class="reqs" data-reqs></div><div class="toolbar"><button class="mv addb" data-addwatch>+ Add watch</button><label><span class="sub">Sort </span><select id="wSort"><option value="brand">Brand A–Z</option><option value="priceUp">Price, low to high</option><option value="priceDown">Price, high to low</option><option value="size">Case size</option><option value="thin">Thinnest first</option></select></label></div>
   <div id="wBody"></div></div></div>
 </section>
 
@@ -927,7 +928,7 @@ function openForm(w){
   const dl=(id,arr)=>`<datalist id="${id}">${arr.map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`;
   $('addDlg').innerHTML=`<div class="dlgbox"><form id="addForm" novalidate>
   <div class="dlghead"><h2 id="addTitle">${w?'Edit watch':'Add a watch'}</h2><button type="button" class="mv ghost" data-close>Close</button></div>
-  <div class="dlgbody">${w?'':`<div class="nlbox"><label for="nlIn">Describe it and I'll fill in the rest</label><div class="nlrow"><textarea id="nlIn" rows="2" placeholder="e.g. Christopher Ward C1 Moonphase 37mm on leather for Doug's wishlist · or · I bought a Hamilton Khaki Field 38 yesterday in Israel for 2,100 shekels"></textarea><button type="button" class="mv" id="nlGo">Look it up</button></div><p id="nlMsg" class="actmsg" role="status"></p></div>`}<div class="fcol">
+  <div class="dlgbody">${w?'':`<div class="nlbox"><label for="nlIn">Just describe the watch</label><div class="nlrow"><textarea id="nlIn" rows="2" placeholder="e.g. Christopher Ward C1 Moonphase 37mm on leather for Doug's wishlist · or · I bought a Hamilton Khaki Field 38 yesterday in Israel for 2,100 shekels"></textarea><div class="nlbtns"><button type="button" class="mv" id="nlAsk" title="Claude researches it and adds the full row to the sheet, usually within the hour">Ask Claude to add it</button><button type="button" class="mv ghost" id="nlGo" title="Fill in this form right now (needs an AI key on the website)">Fill in the form now</button></div></div><p class="actmsg">Ask Claude: it looks up the official specs and price and adds the watch for you within about an hour. Or fill in the form now and check it yourself.</p><p id="nlMsg" class="actmsg" role="status"></p></div>`}<div class="fcol">
    <fieldset><legend>The watch</legend><div class="fgrid">
     ${fld('Brand *','fBrand',g('Brand')||'','list="dlBrands" required autocomplete="off"')}${fld('Model *','fModel',g('Model'),'required')}
     <label>For *<select id="fWho">${PEOPLE.map(p=>`<option ${(w?w._who:(person!=='all'?person:((window.__wcUser&&window.__wcUser().name)||'Josh')))===p?'selected':''}>${p}</option>`).join('')}</select></label>
@@ -1053,6 +1054,35 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#addForm'))formCalc()});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#nlGo'))describeWatch()});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#nlAsk'))askClaude()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cancelreq]');if(b)cancelReq(b.dataset.cancelreq)});
+/* ---------- "Ask Claude" queue (stored in the sheet's SiteData tab; a scheduled Claude task picks it up) ---------- */
+let reqDb=null, reqs=[];
+async function reqStore(){if(reqDb)return reqDb;try{if(window.claude&&claude.use)reqDb=await claude.use('db')}catch(e){reqDb=null}return reqDb}
+async function askClaude(){
+  const txt=($('nlIn').value||'').trim(), msg=$('nlMsg');
+  if(!txt){msg.className='actmsg err';msg.textContent='Describe the watch first.';$('nlIn').focus();return}
+  const s=await reqStore();if(!s){msg.className='actmsg err';msg.textContent='Can\'t reach the sheet right now. Try again in a moment.';return}
+  const me=(window.__wcUser&&window.__wcUser().name)||'';
+  const forWho=$('fWho')?$('fWho').value:'', status=$('fStatus')?$('fStatus').value:'wish';
+  const id='r'+Date.now();
+  $('nlAsk').disabled=true;msg.className='actmsg';msg.textContent='Sending to Claude…';
+  try{await s.collection('requests').doc(id).set({text:txt,from:me,forWho,list:status==='own'?'collection':'wishlist',status:'pending',at:new Date().toISOString()});
+    closeForm();toast('Sent to Claude. It will be added to the sheet within about an hour.');}
+  catch(e){msg.className='actmsg err';msg.textContent='Couldn\'t send: '+((e&&e.message)||e);$('nlAsk').disabled=false}
+}
+async function cancelReq(id){const s=await reqStore();if(!s)return;try{await s.collection('requests').doc(id).delete()}catch(e){toast('Couldn\'t cancel that request.')}}
+function renderReqs(){
+  const show=reqs.filter(r=>r.status==='pending'||((r.status==='done'||r.status==='failed')&&Date.now()-Date.parse(r.doneAt||r.at)<3*86400000))
+    .sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  const lab={pending:'Waiting for Claude',working:'Claude is on it',done:'Added',failed:'Couldn\'t add'};
+  const h=show.length?`<h3>Requests to Claude</h3><ul>${show.map(r=>`<li><span class="st ${esc(r.status)}">${esc(lab[r.status]||r.status)}</span><span class="rt">${esc(r.text)}${r.note?` <span class="sub">— ${esc(r.note)}</span>`:''}</span>${r.status==='pending'?`<button data-cancelreq="${esc(r.id)}">Cancel</button>`:''}</li>`).join('')}</ul>`:'';
+  document.querySelectorAll('[data-reqs]').forEach(el=>el.innerHTML=h);
+}
+(async()=>{const s=await reqStore();if(!s)return;
+  s.collection('requests').onSnapshot(snap=>{const was=reqs.filter(r=>r.status==='pending').map(r=>r.id);
+    reqs=snap.docs.map(d=>({id:d.id,...(d.data()||{})}));renderReqs();
+    if(was.some(id=>{const r=reqs.find(x=>x.id===id);return r&&r.status==='done'})&&mcpRef){try{mcpRef.invalidate('Google Sheets','get_values')}catch(e){}}},()=>{})})();
 document.addEventListener('keydown',e=>{if(e.target.id==='nlIn'&&e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();describeWatch()}});
 let nlBusy=false;
 async function describeWatch(){
