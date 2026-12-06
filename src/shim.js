@@ -8,7 +8,7 @@ const DATA_TAB='SiteData', DATA_ID=777001;
 const ALLOWED=['yehoshua.deitel@gmail.com','dogloose@gmail.com'];
 const WHO={'yehoshua.deitel@gmail.com':'Josh','dogloose@gmail.com':'Doug'};
 const SCOPE='https://www.googleapis.com/auth/spreadsheets';
-const TK='wc-gtoken';
+const TK='wc-idtoken';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- a sheet-backed store with the small db API the app uses ---------- */

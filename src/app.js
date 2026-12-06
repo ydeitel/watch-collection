@@ -414,7 +414,7 @@ let savEdit=false, savMsg=null, ratesFrom='snapshot';
 function renderSettings(){
   const box=$('wSettings');if(!box)return;
   const r=S.rates, fmt=x=>x?(+x).toFixed(x<1?3:3).replace(/0+$/,'').replace(/\.$/,''):'–';
-  const src=ratesFrom==='sheet'?'Live from your sheet (Google Finance).':'From the copy saved on 2 Dec 2026; they update when the sheet is connected.';
+  const src=ratesFrom==='sheet'?'Live from your sheet (Google Finance).':'From the copy saved on 6 Dec 2026; they update when the sheet is connected.';
   const sav=savEdit?`<form id="savForm" class="savform"><label>₪ <input id="savIn" type="number" min="0" step="100" inputmode="numeric" value="${esc(S.saving||0)}"></label><button class="mv go" type="submit">Save</button><button class="mv ghost" type="button" data-savcancel>Cancel</button></form>`
     :`<b>${ils(S.saving||0)}</b> <button class="mv ghost sm" data-savedit>Change</button>`;
   box.innerHTML=`<div class="rs"><div class="rsi"><span class="sub">Josh's savings for a watch</span><div>${sav}</div>${savMsg?`<p class="actmsg ${savMsg.err?'err':''}">${esc(savMsg.text)}</p>`:''}</div>
@@ -642,8 +642,8 @@ function toRows(vals){if(!vals||!vals.length)return [];const hdr=vals[0].map(x=>
 function setSync(){const el=$('sync');const L=['watches','oof','brands'].map(k=>live[k]);const n=L.filter(Boolean).length;
   if(n===3){const t=Math.min(...L.map(x=>x.at));el.className='sync ok';el.innerHTML=`<span class="dot"></span>Live from your Google Sheet · updated ${esc(new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}))} <button id="syncNow" class="clear">Refresh now</button>`}
   else if(liveErr){const m={needs_reauth:'Reconnect Google Sheets in claude.ai Settings → Connectors to see live data.',server_not_connected:'Add the Google Sheets connector in claude.ai Settings → Connectors to see live data.',not_in_manifest:'Reading the sheet is turned off for this page.',blocked_by_policy:'Your organization blocks reading the sheet from this page.',approval_required:'This page needs your OK to read the sheet.',selection_required:'Choose which Google Sheets connector to use when claude.ai asks.',unavailable:''}[liveErr]??'The sheet could not be read just now.';
-    el.className='sync';el.innerHTML=`Showing the copy saved on 2 Dec 2026. ${esc(m)}${liveErr==='approval_required'?' <button id="syncAsk" class="clear">Allow and load</button>':''}`}
-  else {el.className='sync';el.textContent='Showing the copy saved on 2 Dec 2026 · checking the sheet…'}}
+    el.className='sync';el.innerHTML=`Showing the copy saved on 6 Dec 2026. ${esc(m)}${liveErr==='approval_required'?' <button id="syncAsk" class="clear">Allow and load</button>':''}`}
+  else {el.className='sync';el.textContent='Showing the copy saved on 6 Dec 2026 · checking the sheet…'}}
 function applyLive(){
   if(live.watches){WATCHES=toRows(live.watches.v).map((w,i)=>prep(w,i,false))}
   if(live.oof){OOF=toRows(live.oof.v).map((w,i)=>prep(w,i,true))}
